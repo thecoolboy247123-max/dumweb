@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cubix Timer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Urbanist:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="dark">
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="topbar-shell panel">
+        <div class="topbar-group">
+          <button class="symbol-chip symbol-chip--active" id="manage-sessions" type="button" aria-label="Sessions">
+            <span class="symbol-chip-icon">&#9673;</span>
+            <span class="symbol-chip-label">Sessions</span>
+          </button>
+          <button class="symbol-chip" id="change-event" type="button" aria-label="Event">
+            <span class="symbol-chip-icon">&#9678;</span>
+            <span class="symbol-chip-label">Event</span>
+          </button>
+        </div>
+
+        <div class="topbar-center">
+          <div class="session-pill session-switcher" id="session-switcher" aria-label="Quick session switcher"></div>
+        </div>
+
+        <div class="topbar-group topbar-group--right">
+          <button class="icon-orb" id="new-scramble" type="button" aria-label="New Scramble">&#8635;</button>
+          <button class="icon-orb" id="open-settings" type="button" aria-label="Settings">&#9881;</button>
+          <button class="icon-orb" id="open-trainer" type="button" aria-label="Open algorithm trainer">&#9776;</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <section class="panel panel-timer">
+        <div class="timer-head">
+          <p id="event-label" class="sub-label">Event: 3x3</p>
+        </div>
+
+        <p id="scramble" class="scramble scramble-plain" aria-live="polite"></p>
+
+        <div class="timer-stage timer-stage-large">
+          <p id="timer-status" class="timer-status">Ready when you are</p>
+          <button id="timer-button" class="timer-display" type="button" aria-label="Cube timer">
+            0.00
+          </button>
+          <p class="timer-hint">
+            Keyboard: hold <strong>Space</strong> until green, release to start, press any key or tap to stop.
+          </p>
+        </div>
+
+        <div class="quick-actions">
+          <button id="undo-solve" class="secondary-button" type="button">Undo Last Solve</button>
+          <button id="clear-session" class="danger-button" type="button">Clear Session</button>
+        </div>
+      </section>
+
+      <aside class="sidebar-column">
+        <section class="panel panel-stats">
+          <div class="panel-header">
+            <div>
+              <p class="panel-label">Session Stats</p>
+              <h2>Performance</h2>
+            </div>
+            <span class="session-count"><strong id="solve-count">0</strong> solves</span>
+          </div>
+
+          <div class="stat-grid">
+            <article class="stat-card accent-gold">
+              <span>Best</span>
+              <strong id="best-time">-</strong>
+            </article>
+            <article class="stat-card accent-blue">
+              <span>Mean</span>
+              <strong id="session-mean">-</strong>
+            </article>
+            <article class="stat-card accent-coral">
+              <span>Ao5</span>
+              <strong id="avg-5">-</strong>
+            </article>
+            <article class="stat-card accent-mint">
+              <span>Ao12</span>
+              <strong id="avg-12">-</strong>
+            </article>
+          </div>
+
+          <div class="last-solve-card">
+            <div>
+              <p class="panel-label">Last Solve</p>
+              <h3 id="last-solve-time">No solves yet</h3>
+            </div>
+            <div class="solve-controls">
+              <button id="plus-two" class="secondary-button" type="button">+2</button>
+              <button id="mark-dnf" class="secondary-button" type="button">DNF</button>
+              <button id="remove-penalty" class="ghost-button" type="button">Clear Penalty</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel-list">
+          <div class="panel-header">
+            <div>
+              <p class="panel-label">Solve History</p>
+              <h2>Recent Attempts</h2>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Time</th>
+                  <th>Result</th>
+                  <th>Scramble</th>
+                </tr>
+              </thead>
+              <tbody id="solve-table"></tbody>
+            </table>
+            <p id="empty-state" class="empty-state">Start your first solve to build the session.</p>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <aside id="trainer-drawer" class="trainer-drawer" hidden>
+    <div id="trainer-backdrop" class="trainer-backdrop"></div>
+    <section class="trainer-panel panel">
+      <div class="panel-header">
+        <div>
+          <p class="panel-label">Advanced Trainer</p>
+          <h2>Algorithm Lab</h2>
+          <p class="sub-label" id="algorithm-subtitle">Learn and drill PLL and OLL with corrected case visuals.</p>
+        </div>
+        <div class="header-actions">
+          <button class="ghost-button" id="algorithm-change-case" type="button">Cases</button>
+          <button class="ghost-button" id="algorithm-random-case" type="button">Random</button>
+          <button class="ghost-button" id="algorithm-copy" type="button">Copy Alg</button>
+          <button class="ghost-button" id="algorithm-show-learned" type="button">Show Learned</button>
+          <button class="ghost-button" id="algorithm-mark-learning" type="button">Mark Learning</button>
+          <button class="ghost-button" id="algorithm-toggle-learned" type="button">Mark Learned</button>
+          <button class="ghost-button" id="algorithm-mark-not-learned" type="button">Not Learned</button>
+          <button class="ghost-button" id="close-trainer" type="button">Close</button>
+        </div>
+      </div>
+
+      <div class="algorithm-shell">
+        <div class="algorithm-categories" id="algorithm-categories"></div>
+
+        <div class="algorithm-layout">
+          <article class="algorithm-card algorithm-primary">
+            <p class="algorithm-kicker" id="algorithm-category-label">PLL</p>
+            <h3 id="algorithm-case-name">T Perm</h3>
+            <p class="algorithm-recognition" id="algorithm-recognition">Recognition cue goes here.</p>
+            <div class="algorithm-status-row">
+              <span id="algorithm-status-chip" class="connection-chip algorithm-status-chip">Not Learned</span>
+            </div>
+            <div class="algorithm-sequence" id="algorithm-sequence">R U R' U' R' F R2 U' R' U' R U R' F'</div>
+            <div class="algorithm-chip-row">
+              <span class="algorithm-chip" id="algorithm-speed">Fast Regrip</span>
+              <span class="algorithm-chip" id="algorithm-difficulty">Intermediate</span>
+              <span class="algorithm-chip" id="algorithm-progress">0 learned</span>
+            </div>
+          </article>
+
+          <article class="algorithm-card algorithm-visual">
+            <p class="algorithm-kicker">Case Example</p>
+            <div class="algorithm-image-frame">
+              <img id="algorithm-case-image" alt="Algorithm case example">
+            </div>
+            <p class="algorithm-image-caption" id="algorithm-image-caption">Top-face recognition preview.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </aside>
+
+  <div id="menu-overlay" class="menu-overlay" hidden>
+    <div class="menu-backdrop" id="menu-backdrop"></div>
+    <section class="menu-panel" aria-modal="true" role="dialog" aria-labelledby="menu-title">
+      <div class="menu-header">
+        <div>
+          <p class="panel-label" id="menu-kicker">Manage</p>
+          <h2 id="menu-title">Menu</h2>
+        </div>
+        <button id="close-menu" class="ghost-button" type="button">Close</button>
+      </div>
+
+      <div id="session-menu" class="menu-section" hidden>
+        <div class="menu-section-header">
+          <p>Switch sessions or create a new one.</p>
+        </div>
+        <div id="session-options" class="menu-options"></div>
+        <div class="menu-create session-create-grid">
+          <input id="new-session-name" type="text" placeholder="New session name" autocomplete="off">
+          <input id="new-session-symbol" type="text" maxlength="2" placeholder="Symbol" autocomplete="off">
+          <input id="new-session-color" type="color" value="#4f7cff" aria-label="Session color">
+          <button id="create-session" class="secondary-button" type="button">Create Session</button>
+        </div>
+      </div>
+
+      <div id="event-menu" class="menu-section" hidden>
+        <div class="menu-section-header">
+          <p>Choose the event for the current session.</p>
+        </div>
+        <div id="event-options" class="menu-options"></div>
+      </div>
+
+      <div id="algorithm-menu" class="menu-section" hidden>
+        <div class="menu-section-header">
+          <p>Choose the algorithm case you want to study.</p>
+        </div>
+        <div id="algorithm-menu-categories" class="menu-pill-row"></div>
+        <div id="algorithm-case-options" class="menu-options"></div>
+      </div>
+
+      <div id="settings-menu" class="menu-section" hidden>
+        <div class="menu-section-header">
+          <p>Timing, display, and hardware settings all live here.</p>
+        </div>
+
+        <div class="settings-group">
+          <p class="settings-label">Timing Method</p>
+          <div class="timing-method-row" id="timing-method-row">
+            <button class="algorithm-filter timing-method-button" data-mode="typing" type="button">Typing</button>
+            <button class="algorithm-filter timing-method-button" data-mode="normal" type="button">Normal</button>
+            <button class="algorithm-filter timing-method-button" data-mode="bluetooth" type="button">Bluetooth</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <p class="settings-label">Theme</p>
+          <div class="timing-method-row" id="theme-method-row">
+            <button class="algorithm-filter theme-method-button" data-theme="dark" type="button">Dark</button>
+            <button class="algorithm-filter theme-method-button" data-theme="light" type="button">Light</button>
+          </div>
+        </div>
+
+        <div id="settings-bluetooth-panel" class="panel panel-bluetooth panel-bluetooth-popup">
+          <div class="panel-header">
+            <div>
+              <p class="panel-label">Bluetooth Timers</p>
+              <h2>Hardware Link</h2>
+            </div>
+            <span id="bluetooth-chip" class="connection-chip">Disconnected</span>
+          </div>
+
+          <p class="bluetooth-copy">
+            Connect a compatible timer with a preset first. The Bluetooth flow lives here when you want hardware timing.
+          </p>
+
+          <div class="bluetooth-grid">
+            <label class="field">
+              <span>Timer Type</span>
+              <select id="hardware-type">
+                <option value="bluetooth">Bluetooth Timer</option>
+                <option value="stackmat">Stackmat Timer</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span id="hardware-filter-label">Device Name Filter</span>
+              <input id="ble-device-name" type="text" placeholder="Optional, e.g. GAN" autocomplete="off">
+            </label>
+          </div>
+
+          <div class="quick-actions">
+            <button id="connect-ble" class="secondary-button" type="button">Connect Timer</button>
+            <button id="disconnect-ble" class="ghost-button" type="button">Disconnect</button>
+          </div>
+
+          <div class="bluetooth-meta">
+            <p><strong>Device:</strong> <span id="ble-device-label">None</span></p>
+            <p><strong>Status:</strong> <span id="ble-status-detail">Waiting for connection</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
